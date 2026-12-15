@@ -18,6 +18,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Facade;
 use Illuminate\Translation\ArrayLoader;
 use Illuminate\Translation\Translator;
+use LibreNMS\Util\Url;
 
 require __DIR__.'/bootstrap.php';
 
@@ -36,6 +37,8 @@ $app->instance('librenms-config', new class
 });
 $router = new Router(new Dispatcher($app), $app);
 $router->get('device/{id}')->name('device');
+$router->get('device/{device}')->name('device.overview');
+$router->get('device/{device}/health')->name('device.health');
 $router->get('graph')->name('graph');
 $router->get('graphs/{path?}')->name('graphs');
 $router->getRoutes()->refreshNameLookups();
@@ -69,6 +72,19 @@ $connection->table('sensors')->insert($sensor + ['sensor_id' => 5, 'device_id' =
 Carbon::setTestNow('2026-10-08 12:00:00');
 $settings = PluginSettings::fromArray([]);
 $service = new SensorReportService;
+
+integrationCheck('UPS overview and single metric link to the device and its runtime sensors', function () use ($service, $settings): void {
+    $overview = $service->ups(null, UpsFilters::fromArray(['q' => 'runtime-ups'], []), $settings);
+    $report = $service->report(null, ReportFilters::fromArray(['class' => 'runtime', 'q' => 'runtime-ups'], []), $settings->thresholds);
+    $health = method_exists(Url::class, 'sensorUrl')
+        ? '/device/device=3/tab=health/metric=runtime/'
+        : '/device/3/health?metric=runtime';
+
+    foreach ([$overview['rows'][0]->runtime, $report['rows'][0]] as $row) {
+        integrationExpect($row->deviceUrl === '/device/3', 'Wrong device URL: '.$row->deviceUrl);
+        integrationExpect($row->sensorUrl === $health, 'Wrong sensor URL: '.$row->sensorUrl);
+    }
+});
 
 integrationCheck('A9 UPS overview includes battery-date-only devices', function () use ($service, $settings): void {
     $result = $service->ups(null, UpsFilters::fromArray([], []), $settings);

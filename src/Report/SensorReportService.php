@@ -588,7 +588,7 @@ final class SensorReportService
             limitWarn: $warn,
             limitHigh: $high,
             lastUpdate: $this->iso($sensor->lastupdate),
-            sensorUrl: Urls::relative((string) Url::sensorUrl($sensor)),
+            sensorUrl: $this->sensorUrl($sensor),
             graphUrl: $this->graphUrl($sensor),
             trendUrl: $this->trendUrl($sensor),
             sensorClass: $class,
@@ -635,7 +635,7 @@ final class SensorReportService
                 $this->formatValue($sensor, $this->floatOrNull($sensor->sensor_current)),
                 (string) $sensor->unit(),
                 $this->deviceUrl($row->deviceId),
-                Urls::relative((string) Url::sensorUrl($sensor)),
+                $this->sensorUrl($sensor),
                 $this->graphUrl($sensor),
                 $this->trendUrl($sensor),
             );
@@ -657,9 +657,19 @@ final class SensorReportService
         return (string) $sensor->formatValue();
     }
 
+    // LibreNMS 26.12 replaced the device and sensor URL helpers with named routes.
     private function deviceUrl(int $deviceId): string
     {
-        return Urls::relative((string) Url::deviceUrl($deviceId));
+        return Urls::relative(method_exists(Url::class, 'deviceUrl')
+            ? Url::deviceUrl($deviceId)
+            : route('device.overview', ['device' => $deviceId]));
+    }
+
+    private function sensorUrl(Sensor $sensor): string
+    {
+        return Urls::relative(method_exists(Url::class, 'sensorUrl')
+            ? Url::sensorUrl($sensor)
+            : route('device.health', ['device' => $sensor->device_id, 'metric' => $sensor->sensor_class]));
     }
 
     private function graphUrl(Sensor $sensor): string

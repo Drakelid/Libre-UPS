@@ -70,7 +70,7 @@ ups-stasjon-03   Stasjon C   Battery runtime  18 minutes        4 min ago
 ## Requirements
 
 - LibreNMS 26.x with the package plugin system (developed against 26.9.1.1).
-- PHP 8.2 or newer.
+- PHP 8.2 or newer, subject to the requirements of your LibreNMS release. LibreNMS 26.12.0 requires PHP 8.4 or newer.
 - For the install script: shell access to the LibreNMS server and access to packagist.org.
 
 ## Installation
@@ -267,6 +267,7 @@ After upgrading from a version before these audit fixes, clear existing route ca
 | --- | --- |
 | "UPS Battery" is missing in the *Plugins* menu | Enable `ups-battery` under *Plugin Admin* and reload the page. If it is enabled, reload PHP-FPM (for example `systemctl reload php8.3-fpm`). |
 | 404 on `/plugin/ups-battery/report` | `sudo -u librenms php artisan route:clear`, then `route:cache` again if you cache routes. |
+| "Could not load data: Server Error" after upgrading LibreNMS to 26.12 | If `logs/librenms.log` mentions an undefined `Url::deviceUrl()` or `Url::sensorUrl()` method, update UPS Battery to 1.4.6 or newer with `sudo bash install.sh --update`. |
 | The plugin disabled itself and a notification appeared | A hook threw an error. Read `logs/librenms.log`, fix the cause and re-enable it under *Plugin Admin*. |
 | Empty metric list | No sensors of that device type exist, or your user has no device access. Filter options are cached for 60 seconds. |
 | HTTP 422 from a data endpoint | The request contained an unknown device type, class, OS or group; the response says which. |
@@ -298,7 +299,7 @@ php tests/integration/sensors.php
 php tests/integration/deployment.php
 ```
 
-GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)) runs the PHP checks on PHP 8.2, 8.3 and 8.4, JavaScript checks and installer regressions. [`integration.yml`](.github/workflows/integration.yml) runs the permission, sensor-query, route-cache and scheduler regressions and installs the plugin into a real LibreNMS (run it by hand or wait for the weekly run). It also checks that the plugin boots, registers its routes and command and compiles its views. The isolated regressions have been run locally against LibreNMS 26.10.0; the full installation workflow still needs an Actions run.
+GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)) runs the PHP checks on PHP 8.2, 8.3 and 8.4, JavaScript checks and installer regressions. [`integration.yml`](.github/workflows/integration.yml) runs the permission, sensor-query, route-cache and scheduler regressions and installs the plugin into a real LibreNMS (run it by hand or wait for the weekly run). It also checks that the plugin boots, registers its routes and command and compiles its views. The isolated regressions passed locally against LibreNMS 26.11.0 and 26.12.0, including device and sensor links in populated reports.
 
 | Folder | Contents |
 | --- | --- |

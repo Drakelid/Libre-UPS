@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.4.6] - 2026-12-15
+
+### Fixed
+
+- Reports with sensor data could return HTTP 500 on LibreNMS 26.12.0. Device and sensor links now use the new overview and health routes when the older URL helpers are unavailable.
+- The LibreNMS integration workflow now runs on PHP 8.4 and checks device and sensor links in populated reports.
+
 ## [1.4.5] - 2026-11-17
 
 ### Fixed

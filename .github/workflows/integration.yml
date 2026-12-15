@@ -4,9 +4,6 @@
 # Not part of the normal CI run: it needs network access to LibreNMS and Packagist and is slower. Run it by hand
 # (Actions > LibreNMS integration > Run workflow, optionally with a LibreNMS tag or branch) or wait for the weekly run
 # that tells you when a new LibreNMS release breaks the plugin.
-#
-# Status: written from LibreNMS' own test workflow but not run yet. If a step fails, the log and the uploaded
-# librenms.log say where, and the steps are small enough to adjust one at a time.
 
 name: LibreNMS integration
 
@@ -60,7 +57,7 @@ jobs:
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'
+          php-version: '8.4'
           extensions: curl, gd, gmp, ldap, mbstring, pdo_mysql, pdo_sqlite, posix, simplexml, sockets, xml, zip
           tools: composer:v2
           coverage: none
@@ -114,7 +111,7 @@ jobs:
         working-directory: librenms
         run: |
           php artisan route:list --json --path=plugin/ups-battery > /tmp/routes.json
-          for name in report data matrix options views views.save views.delete script; do
+          for name in report data matrix ups battery options views views.save views.delete script; do
             grep -q "ups-battery.$name" /tmp/routes.json || { echo "::error::route ups-battery.$name is missing"; exit 1; }
           done
 
